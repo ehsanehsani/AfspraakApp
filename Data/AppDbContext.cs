@@ -34,6 +34,7 @@ public class AppDbContext : DbContext
         {
             e.ToTable("Appointments");
             e.Property(x => x.TimeSlot).HasMaxLength(8);
+            e.HasIndex(x => new { x.DoctorId, x.Date, x.TimeSlot }).IsUnique();
             e.HasOne(x => x.Doctor).WithMany(d => d.Appointments).HasForeignKey(x => x.DoctorId);
             e.HasOne(x => x.User).WithMany(u => u.Appointments).HasForeignKey(x => x.UserId);
         });

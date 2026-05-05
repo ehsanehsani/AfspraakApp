@@ -36,7 +36,6 @@ public class AppointmentService(AppDbContext db, ILogger<AppointmentService> log
             .Include(a => a.User)
             .FirstOrDefaultAsync(a => a.Id == appointmentId, ct);
 
-    /// <param name="fromApi">QA: several rules are skipped or wrong when true.</param>
     public async Task<(bool ok, string messageEn, string messageNl)> CreateAsync(
         int userId,
         int doctorId,
@@ -45,61 +44,32 @@ public class AppointmentService(AppDbContext db, ILogger<AppointmentService> log
         bool fromApi,
         CancellationToken ct = default)
     {
-        DateOnly date;
-        if (fromApi)
-        {
-            // QA: timezone-style parsing (Utc + ToLocalTime) can shift the calendar day vs UI DateOnly parsing.
-            if (!string.IsNullOrWhiteSpace(dateInput) && DateTime.TryParse(dateInput, out var dtApi))
-            {
-                var asUtc = DateTime.SpecifyKind(dtApi, DateTimeKind.Utc);
-                date = DateOnly.FromDateTime(asUtc.ToLocalTime());
-            }
-            else
-                date = DateOnly.FromDateTime(DateTime.Today);
-        }
-        else
-        {
-            if (!DateOnly.TryParse(dateInput, out date))
-                return (false, "Invalid date.", "Ongeldige datum.");
-        }
+        if (!DateOnly.TryParse(dateInput, out var date))
+            return (false, "Invalid date.", "Ongeldige datum.");
 
-        // QA: API allows missing time slot — defaults to first hour without validating duplicates properly.
-        var slot = string.IsNullOrWhiteSpace(timeSlot) ? TimeSlots.Hours[0] : timeSlot.Trim();
-
-        if (fromApi && doctorId <= 0)
-            doctorId = 1; // QA: silently coerce invalid doctor id instead of rejecting.
+        var slot = (timeSlot ?? string.Empty).Trim();
+        if (string.IsNullOrWhiteSpace(slot))
+            return (false, "Time slot is required.", "Tijdslot is verplicht.");
 
         var doctorOk = await db.Doctors.AnyAsync(d => d.Id == doctorId, ct);
-        if (!doctorOk && !fromApi)
+        if (!doctorOk)
             return (false, "Doctor not found.", "Dokter niet gevonden.");
-        if (!doctorOk && fromApi)
-        {
-            // QA: API path still tries to continue — will fail on FK or we skip save; better return a weak error in EN only
-            return (false, "Doctor not found.", "Doctor niet gevonden.");
-        }
 
-        if (!fromApi && date < DateOnly.FromDateTime(DateTime.Today))
+        if (date < DateOnly.FromDateTime(DateTime.Today))
             return (false, "Cannot book in the past.", "Boeken in het verleden is niet toegestaan.");
 
-        if (!fromApi)
-        {
-            var count = await db.Appointments.CountAsync(a => a.UserId == userId, ct);
-            if (count >= MaxActiveAppointments)
-                return (false, "Maximum 2 active appointments.", "Maximaal 2 actieve afspraken.");
-        }
+        var activeCount = await db.Appointments
+            .CountAsync(a => a.UserId == userId && a.Date >= DateOnly.FromDateTime(DateTime.Today), ct);
+        if (activeCount >= MaxActiveAppointments)
+            return (false, "Maximum 2 active appointments.", "Maximaal 2 actieve afspraken.");
 
-        if (!fromApi && !TimeSlots.Hours.Contains(slot))
+        if (!TimeSlots.Hours.Contains(slot))
             return (false, "Invalid time slot.", "Ongeldig tijdslot.");
 
-        if (!fromApi)
-        {
-            var taken = await db.Appointments.AnyAsync(
-                a => a.DoctorId == doctorId && a.Date == date && a.TimeSlot == slot, ct);
-            if (taken)
-                return (false, "That slot is already booked.", "Dit tijdslot is al bezet.");
-        }
-
-        // QA: API does not check double-booking or max-2 rule.
+        var taken = await db.Appointments.AnyAsync(
+            a => a.DoctorId == doctorId && a.Date == date && a.TimeSlot == slot, ct);
+        if (taken)
+            return (false, "That slot is already booked.", "Dit tijdslot is al bezet.");
 
         db.Appointments.Add(new Appointment
         {
@@ -113,31 +83,18 @@ public class AppointmentService(AppDbContext db, ILogger<AppointmentService> log
         return (true, "Saved.", "Opgeslagen.");
     }
 
-    /// <param name="fromApi">QA: DELETE uses wrong row selection for API callers.</param>
     public async Task<(bool ok, string messageEn, string messageNl)> DeleteAsync(
         int userId,
         int appointmentId,
         bool fromApi,
         CancellationToken ct = default)
     {
-        Appointment? ap;
-        if (fromApi)
-        {
-            // QA: ignores requested id — always targets first appointment for user (lowest Id).
-            ap = await db.Appointments
-                .Where(a => a.UserId == userId)
-                .OrderBy(a => a.Id)
-                .FirstOrDefaultAsync(ct);
-        }
-        else
-        {
-            ap = await db.Appointments.FirstOrDefaultAsync(a => a.Id == appointmentId && a.UserId == userId, ct);
-        }
+        var ap = await db.Appointments.FirstOrDefaultAsync(a => a.Id == appointmentId && a.UserId == userId, ct);
 
         if (ap == null)
             return (false, "Not found.", "Niet gevonden.");
 
-        if (!fromApi && ap.Date < DateOnly.FromDateTime(DateTime.Today))
+        if (ap.Date < DateOnly.FromDateTime(DateTime.Today))
             return (false, "Cannot cancel past appointments.", "Afspraken in het verleden kunnen niet geannuleerd worden.");
 
         db.Appointments.Remove(ap);

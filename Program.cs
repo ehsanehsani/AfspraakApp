@@ -63,11 +63,13 @@ builder.Services.AddSwaggerGen(c =>
         Title = "Afspraak API",
         Version = "v1",
         Description = """
-            Nederlandse URL-paden. **Swagger** blijft beschikbaar op `/swagger` (ook uitgelogd).
+            Nederlandse URL-paden. Swagger is bedoeld voor **admin** gebruik.
 
-            **Inloggen voor API:** `POST /api/authenticatie/login` — daarna gebruikt de browser (en Swagger 'Try it out') de sessie-cookie.
+            **Inloggen voor API:** `POST /api/authenticatie/login` als admin; Swagger gebruikt daarna de sessie-cookie.
 
-            **Lezen (overzicht):** `GET /api/afspraken` — **eigen** afspraken (patient/arts) of **alle** afspraken (ingelogd als **admin**). Verder: `GET /api/afspraken/alles` (zelfde als admin op `/afspraken`), `GET /api/afspraken/dokter/{id}` (publiek), `GET /api/dokters/{id}/afspraken`, `GET /api/afspraken/patient/{patientId}`, `GET /api/afspraken/een/{id}`, `GET /api/patienten` (admin).
+            **Belangrijk:** de API gebruikt expliciete ids uit route/body (bijv. `patientId`) i.p.v. automatisch de ingelogde gebruiker.
+
+            **Overzicht:** `GET /api/afspraken`, `GET /api/afspraken/alles`, `GET /api/afspraken/patient/{patientId}`, `GET /api/afspraken/dokter/{dokterId}`, `GET /api/afspraken/een/{afspraakId}`, `GET /api/patienten`, `GET /api/dokters`.
             """,
     });
 });

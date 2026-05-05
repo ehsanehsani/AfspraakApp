@@ -39,9 +39,10 @@ namespace AfspraakApp.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("DoctorId");
-
                     b.HasIndex("UserId");
+
+                    b.HasIndex("DoctorId", "Date", "TimeSlot")
+                        .IsUnique();
 
                     b.ToTable("Appointments", (string)null);
                 });
