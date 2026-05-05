@@ -1,0 +1,32 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Home";
+}
+<h1>AfspraakApp</h1>
+<p>Boek eenvoudig een afspraak bij een dokter (oefenproject voor QA).</p>
+@if (User.IsInRole(AfspraakApp.Models.Roles.Admin))
+{
+    <p><a href="/swagger" target="_blank" rel="noopener">OpenAPI / Swagger</a> — alleen voor beheerder. Voor beveiligde API-calls: eerst <code>POST /api/authenticatie/login</code> in Swagger uitvoeren zodat de cookie gezet wordt.</p>
+}
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <ul>
+        <li><a asp-page="/Doctors/Index">Dokters</a></li>
+        @if (!User.IsInRole(AfspraakApp.Models.Roles.Admin))
+        {
+            <li><a asp-page="/Appointments/Book">Afspraak maken</a></li>
+            <li><a asp-page="/Appointments/Mine">Mijn afspraken</a></li>
+        }
+        else
+        {
+            <li><a asp-page="/Admin/Appointments/Index">Alle afspraken (beheer)</a></li>
+            <li><a asp-page="/Admin/Doctors/Index">Beheer dokters</a></li>
+            <li><a asp-page="/Admin/Users/Index">Beheer patienten</a></li>
+        }
+    </ul>
+}
+else
+{
+    <p><a asp-page="/Account/Login">Inloggen</a> of <a asp-page="/Account/Register">registreren</a>.</p>
+}

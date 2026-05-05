@@ -1,0 +1,45 @@
+@page
+@model AfspraakApp.Pages.Account.RegisterModel
+@{
+    ViewData["Title"] = "Registreren";
+}
+<h1>Registreren</h1>
+<form method="post" id="registerForm">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="mb-2">
+        <label asp-for="Input.Email" class="form-label">E-mail</label>
+        <input asp-for="Input.Email" class="form-control" autocomplete="username" />
+        <span asp-validation-for="Input.Email" class="text-danger"></span>
+    </div>
+    <div class="mb-2">
+        <label asp-for="Input.Password" class="form-label">Wachtwoord</label>
+        <input asp-for="Input.Password" class="form-control" autocomplete="new-password" />
+        <span asp-validation-for="Input.Password" class="text-danger"></span>
+    </div>
+    <div class="mb-2">
+        <label asp-for="Input.Role" class="form-label">Rol</label>
+        <select asp-for="Input.Role" asp-items="Model.RoleOptions" class="form-select" id="roleSelect"></select>
+    </div>
+    <div class="mb-2" id="specialtyGroup" style="display:none;">
+        <label asp-for="Input.Specialty" class="form-label">Specialiteit</label>
+        <select asp-for="Input.Specialty" asp-items="Model.SpecialtyOptions" class="form-select"></select>
+        <span asp-validation-for="Input.Specialty" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">Account aanmaken</button>
+</form>
+<p class="mt-2"><a asp-page="/Account/Login">Al een account? Inloggen</a></p>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            var role = document.getElementById('roleSelect');
+            var group = document.getElementById('specialtyGroup');
+            function sync() {
+                group.style.display = role.value === '@Roles.Doctor' ? 'block' : 'none';
+            }
+            role.addEventListener('change', sync);
+            sync();
+        })();
+    </script>
+}

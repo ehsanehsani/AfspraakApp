@@ -1,0 +1,26 @@
+@page
+@model AfspraakApp.Pages.Account.LoginModel
+@{
+    ViewData["Title"] = "Inloggen";
+}
+<h1>Inloggen</h1>
+<p>Accounts voor <strong>patienten</strong>, artsen en de beheerder (admin).</p>
+<form method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="mb-2">
+        <label asp-for="Input.Email" class="form-label">E-mail</label>
+        <input asp-for="Input.Email" class="form-control" autocomplete="username" />
+        <span asp-validation-for="Input.Email" class="text-danger"></span>
+    </div>
+    <div class="mb-2">
+        <label asp-for="Input.Password" class="form-label">Wachtwoord</label>
+        <input asp-for="Input.Password" class="form-control" autocomplete="current-password" />
+        <span asp-validation-for="Input.Password" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">Inloggen</button>
+</form>
+<p class="mt-2"><a asp-page="/Account/Register">Geen account? Registreren</a></p>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

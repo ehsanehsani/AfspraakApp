@@ -1,0 +1,29 @@
+@page
+@model AfspraakApp.Pages.Appointments.BookModel
+@{
+    ViewData["Title"] = "Afspraak maken";
+}
+<h1>Afspraak maken</h1>
+<form method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="mb-2">
+        <label asp-for="Input.DoctorId" class="form-label">Dokter</label>
+        <select asp-for="Input.DoctorId" asp-items="Model.DoctorSelect" class="form-select"></select>
+        <span asp-validation-for="Input.DoctorId" class="text-danger"></span>
+    </div>
+    <div class="mb-2">
+        <label asp-for="Input.Date" class="form-label">Datum</label>
+        <input asp-for="Input.Date" class="form-control" type="date" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="Input.Date" class="text-danger"></span>
+    </div>
+    <div class="mb-2">
+        <label asp-for="Input.TimeSlot" class="form-label">Tijdslot</label>
+        <select asp-for="Input.TimeSlot" asp-items="Model.TimeSelect" class="form-select"></select>
+        <span asp-validation-for="Input.TimeSlot" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">Boeken</button>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

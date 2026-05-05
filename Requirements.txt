@@ -1,0 +1,414 @@
+Project Plan: Online Doctor Appointment System (QA Training Project) 
+project name: AfspraakApp
+🎯 Goal
+Build a simple but realistic web application for booking doctor appointments, designed primarily for QA practice, not production.
+
+
+Tech stack:
+
+
+Backend: C# with .NET 8 (with web api and swagger)
+
+
+Frontend: Razor Pages
+
+
+Database: SQLite
+
+
+
+
+Architecture: Single solution, simple structure
+
+
+Priority: clarity, testability, and intentional imperfections
+
+
+
+🧩 Core Features (KEEP IT SMALL)
+1. Authentication
+
+
+Register (email + password)
+
+
+Login / Logout
+
+
+Business rules:
+
+
+Email must be valid format
+
+
+Password minimum length (e.g. 6)
+
+(a dropb down that each person can choose if this is a user or doctor) if it's a doctor 
+then a new dropdown is shown and shows the specialities. 
+
+
+
+2. Doctors
+
+
+Predefined list of doctors (seeded in DB)
+
+
+Fields:
+
+
+Id
+
+
+Name
+
+
+Specialty
+
+
+
+
+
+3. Appointments
+Users can:
+
+
+Create appointment
+
+
+View their appointments
+
+
+Cancel appointment
+
+
+Appointment fields:
+
+
+DoctorId
+
+
+Date
+
+
+Time slot (e.g. 09:00, 10:00)
+
+
+UserId
+
+
+
+📏 Business Rules (VERY IMPORTANT FOR QA)
+Define clearly so she can test against them:
+
+
+Cannot book in the past
+
+
+Cannot double-book same doctor + time slot
+
+
+User can have max 2 active appointments
+
+
+Time slots are fixed (e.g. every hour 9–17)
+
+
+Cannot cancel past appointments
+
+
+
+🔌 API Layer
+Expose minimal Web API endpoints:
+Auth
+
+
+POST /api/auth/register
+
+
+POST /api/auth/login
+
+
+Doctors
+
+
+GET /api/doctors
+
+
+Appointments
+
+
+GET /api/appointments
+
+
+POST /api/appointments
+
+
+DELETE /api/appointments/{id}
+
+
+
+🖥️ Frontend (Razor Pages)
+Pages:
+
+
+Login / Register
+
+
+Doctor list
+
+
+Book appointment page
+
+
+My appointments page
+
+
+👉 Keep UI minimal (no styling needed)
+
+💾 Database
+Use:
+
+
+SQLite
+
+
+Entity Framework Core
+
+
+Tables:
+
+
+Users
+
+
+Doctors
+
+
+Appointments
+
+_ also admin can login (admin as user pass , in then it can edit/change data for doctors and users)
+
+
+
+
+🧪 QA-FOCUSED DESIGN (CRITICAL)
+1. Add intentional bugs
+Include at least 6–8 bugs:
+Examples:
+
+
+Backend allows double booking (rule violation)
+
+
+API returns 200 instead of 400 on invalid input
+
+
+Missing validation on empty fields
+
+
+Timezone issue (date shifts)
+
+
+Cancel deletes wrong record
+
+
+Max appointments rule not enforced
+
+
+Error messages inconsistent
+
+
+👉 These are her “discoverable tasks”
+
+2. Inconsistent validation (on purpose)
+Example:
+
+
+UI blocks past dates
+
+
+API still allows them
+
+
+👉 Perfect for API testing via Postman
+
+3. Logging (optional but useful)
+
+
+Add simple logs for actions
+
+
+Helps debugging and QA analysis
+
+
+
+📋 QA TASKS THIS PROJECT ENABLES
+She can practice:
+Manual testing
+
+
+Write test cases for:
+
+
+Booking flow
+
+
+Invalid inputs
+
+
+Edge cases
+
+
+
+
+Bug reporting
+
+
+Steps to reproduce
+
+
+Expected vs actual
+
+
+Severity
+
+
+API testing
+
+
+Use Postman
+
+
+Send invalid payloads
+
+
+Verify responses
+
+
+
+🧠 STRUCTURE FOR AI (Cursor prompt guidance)
+When generating code, instruct:
+
+
+Keep code simple and readable
+
+
+Avoid overengineering (no microservices, no CQRS)
+
+
+Use:
+
+
+Controllers or minimal APIs
+
+
+EF Core with SQLite
+
+
+
+
+Seed 3 doctors automatically
+
+
+Use basic authentication (no need for full identity system unless easy)
+
+
+
+📁 Suggested Solution Structure
+DoctorAppointmentApp/ ├── Web (Razor Pages + API) ├── Data (DbContext, Models) ├── Services (optional, simple logic)
+Or even simpler: single project is fine.
+
+🚫 Constraints (IMPORTANT)
+Tell AI explicitly:
+
+
+Do NOT add complex architecture
+
+
+Do NOT add advanced security
+
+
+Do NOT over-style UI
+
+
+Focus on functionality + testability
+
+
+
+💡 Optional Enhancements (ONLY if time allows)
+
+
+Add Swagger (nice for API exploration)
+
+
+Add basic validation attributes
+
+
+Add simple error handling
+
+
+
+🧭 How YOU use this with her
+
+
+Let her explore the app
+
+
+Give her tasks like:
+
+
+“Test booking feature”
+
+
+“Find 5 bugs”
+
+
+
+
+Then:
+
+
+Review her findings together
+
+
+Ask why something is a bug
+
+
+
+
+
+🎯 Final Outcome
+This project will let her:
+
+
+Practice real QA scenarios
+
+
+Use UI + API testing
+
+
+Build confidence again
+
+
+Create portfolio material
+
+
+
+If you want next step, I can:
+
+
+Generate the exact Cursor prompt (copy-paste ready)
+
+
+Or define the intentional bugs list in detail (with hidden answers for you)
+
+
+Or create QA assignments week-by-week based on this app
+
+
+Then language of the project is in Dutch (to make it simpler for my wife apis also should be in dutch although in wrote them in Engish in this doc you do it in dtuch)
+
+the data should be really saved and not loses.
+
+add/remove stuff based on your experience, you can improve/change this plan to be better for a QA practicing.

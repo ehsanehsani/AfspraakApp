@@ -1,0 +1,22 @@
+@page
+@model AfspraakApp.Pages.Admin.Doctors.IndexModel
+@{
+    ViewData["Title"] = "Beheer dokters";
+}
+<h1>Beheer dokters</h1>
+@foreach (var d in Model.Doctors)
+{
+    <form method="post" asp-page-handler="Update" class="border p-2 mb-3">
+        <input type="hidden" name="id" value="@d.Id" />
+        <div class="mb-1">
+            <label class="form-label">Naam</label>
+            <input name="name" class="form-control" value="@d.Name" required />
+        </div>
+        <div class="mb-1">
+            <label class="form-label">Specialiteit</label>
+            <input name="specialty" class="form-control" value="@d.Specialty" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Opslaan</button>
+    </form>
+}
+<p><a asp-page="/Admin/Appointments/Index">Alle afspraken</a> · <a asp-page="/Admin/Users/Index">Patienten & accounts beheren</a></p>

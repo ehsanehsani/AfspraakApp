@@ -1,0 +1,37 @@
+@page
+@model AfspraakApp.Pages.Appointments.MineModel
+@{
+    ViewData["Title"] = "Mijn afspraken";
+}
+<h1>Mijn afspraken</h1>
+@if (TempData["Error"] is string err)
+{
+    <div class="alert alert-warning">@err</div>
+}
+<table class="table">
+    <thead><tr><th>Dokter</th><th>Datum</th><th>Tijd</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var a in Model.Items)
+    {
+        <tr>
+            <td>@a.Doctor.Name</td>
+            <td>@a.Date.ToString("dd-MM-yyyy")</td>
+            <td>@a.TimeSlot</td>
+            <td>
+                @if (a.Date >= DateOnly.FromDateTime(DateTime.Today))
+                {
+                    <form method="post" asp-page-handler="Cancel" class="d-inline">
+                        <input type="hidden" name="id" value="@a.Id" />
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Annuleren</button>
+                    </form>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+@if (!Model.Items.Any())
+{
+    <p>Je hebt nog geen afspraken.</p>
+}
+<p><a asp-page="/Appointments/Book">Nieuwe afspraak</a></p>

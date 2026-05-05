@@ -1,0 +1,28 @@
+@page
+@model AfspraakApp.Pages.Admin.Users.IndexModel
+@{
+    ViewData["Title"] = "Beheer patienten & accounts";
+}
+<h1>Beheer patienten & accounts</h1>
+<p class="text-muted small">Rollen: <strong>Patient</strong>, <strong>Doctor</strong> (arts), <strong>Admin</strong>. Er is één admin voor dit project.</p>
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+@foreach (var u in Model.Users)
+{
+    <form method="post" asp-page-handler="Update" class="border p-2 mb-3">
+        <input type="hidden" name="id" value="@u.Id" />
+        <div class="mb-1">
+            <label class="form-label">E-mail</label>
+            <input name="email" class="form-control" value="@u.Email" required />
+        </div>
+        <div class="mb-1">
+            <label class="form-label">Rol (Patient / Doctor / Admin)</label>
+            <input name="role" class="form-control" value="@u.Role" required />
+        </div>
+        <div class="mb-1">
+            <label class="form-label">Specialiteit (alleen arts)</label>
+            <input name="specialty" class="form-control" value="@u.Specialty" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Opslaan</button>
+    </form>
+}
+<p><a asp-page="/Admin/Appointments/Index">Alle afspraken</a> · <a asp-page="/Admin/Doctors/Index">Dokters beheren</a></p>

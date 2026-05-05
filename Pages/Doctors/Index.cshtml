@@ -1,0 +1,19 @@
+@page
+@model AfspraakApp.Pages.Doctors.IndexModel
+@{
+    ViewData["Title"] = "Dokters";
+}
+<h1>Dokters</h1>
+<table class="table">
+    <thead><tr><th>Naam</th><th>Specialiteit</th></tr></thead>
+    <tbody>
+    @foreach (var d in Model.Doctors)
+    {
+        <tr><td>@d.Name</td><td>@d.Specialty</td></tr>
+    }
+    </tbody>
+</table>
+@if (!User.IsInRole(AfspraakApp.Models.Roles.Admin))
+{
+    <p><a asp-page="/Appointments/Book" class="btn btn-primary">Afspraak maken</a></p>
+}

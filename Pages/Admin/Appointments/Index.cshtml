@@ -1,0 +1,50 @@
+@page
+@model AfspraakApp.Pages.Admin.Appointments.IndexModel
+@{
+    ViewData["Title"] = "Alle afspraken";
+}
+<h1>Alle afspraken (beheer)</h1>
+<p class="text-muted">Overzicht van alle boekingen. Verwijderen is definitief (ook verleden-afspraken).</p>
+@if (TempData["Error"] is string err)
+{
+    <div class="alert alert-warning">@err</div>
+}
+@if (TempData["Message"] is string msg)
+{
+    <div class="alert alert-success">@msg</div>
+}
+<table class="table table-sm">
+    <thead>
+        <tr>
+            <th>Id</th>
+            <th>Patient</th>
+            <th>Dokter</th>
+            <th>Datum</th>
+            <th>Tijd</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var a in Model.Items)
+    {
+        <tr>
+            <td>@a.Id</td>
+            <td>@a.User.Email</td>
+            <td>@a.Doctor.Name</td>
+            <td>@a.Date.ToString("dd-MM-yyyy")</td>
+            <td>@a.TimeSlot</td>
+            <td>
+                <form method="post" asp-page-handler="Remove" class="d-inline" onsubmit="return confirm('Afspraak @a.Id verwijderen?');">
+                    <input type="hidden" name="id" value="@a.Id" />
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Verwijderen</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+@if (!Model.Items.Any())
+{
+    <p>Er zijn nog geen afspraken in het systeem.</p>
+}
+<p><a asp-page="/Admin/Doctors/Index">Dokters beheren</a> · <a asp-page="/Admin/Users/Index">Patienten & accounts</a></p>
